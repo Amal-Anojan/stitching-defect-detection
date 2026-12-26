@@ -111,3 +111,15 @@ For the code behind the historical scores, see the [original experiment notebook
 | [Deployment model](deployment/model.py) | Define the FPN classifier used to load the serving checkpoint. |
 | [Requirements](requirements.txt) | Python dependencies for training, analysis and serving. |
 | [Git ignore rules](.gitignore) | Keep datasets, checkpoints, generated reports, CSVs and local caches out of Git. |
+
+
+## Diagnose the existing RGB classifier on AWS
+
+Open either notebook in JupyterLab and run the cells in order. Both load notebook 05 automatically. Set WEIGHTS to the local original-RGB EfficientNet-B0 + FPN checkpoint on your AWS instance. The default path matches the Streamlit demo. Supply the corrected manifest at `reports/eda/exp16_duplicate_detection/dataset_split_manifest_corrected.csv` and the RGB cache. If the cache is missing, run `restore_images("original_rgb")` after the setup cell with S3 access. Both analyses use the validation split by default and save separate runs under `reports/diagnostics/<checkpoint_hash>/<split>/`.
+
+| Notebook | How to use it |
+|---|---|
+| [10 · Model explainability](Notebooks/10_model_explainability.ipynb) | Review Grad-CAM++ and LayerCAM panels for one image per class by default. Add sample IDs from the selected split or local phone photos in the settings cell. Check the overlays against visible defects and record observations in the exported review CSV. |
+| [11 · Feature dependency analysis](Notebooks/11_feature_dependency_analysis.ipynb) | Compare the same 44 images under nine conditions. Set PER_CLASS to None for the complete split. Review summary.csv, per_class.csv and paired_predictions.csv. |
+
+The tests measure sensitivity to specific image changes. Masking and blur can obscure a defect or introduce artifacts. Confirm observations on independently labeled real photos before using these findings for deployment.
